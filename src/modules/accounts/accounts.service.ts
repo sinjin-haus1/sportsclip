@@ -20,6 +20,19 @@ export class AccountsService {
     return this.accountModel.findById(id).exec();
   }
 
+  async findAll(): Promise<Account[]> {
+    return this.accountModel.find().sort({ connectedAt: -1 }).exec();
+  }
+
+  async update(id: string, data: Partial<Account>): Promise<Account> {
+    return this.accountModel.findByIdAndUpdate(id, data, { new: true }).exec();
+  }
+
+  async remove(id: string): Promise<boolean> {
+    const result = await this.accountModel.findByIdAndDelete(id).exec();
+    return !!result;
+  }
+
   async updateToken(id: string, accessToken: string, expiresAt: Date): Promise<Account> {
     return this.accountModel.findByIdAndUpdate(id, { accessToken, expiresAt }, { new: true }).exec();
   }

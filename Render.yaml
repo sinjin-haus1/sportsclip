@@ -1,0 +1,90 @@
+# Render.yaml — SportsClip Deployment
+# Docs: https://render.com/docs/yaml
+
+services:
+  # ─── Web Service (NestJS API) ───────────────────────────────────────────────
+  - type: web
+    name: sportsclip-api
+    env: node
+    region: oregon
+    plan: free
+    rootDir: .
+    buildCommand: npm install && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: REDIS_HOST
+        fromService:
+          type: redis
+          name: sportsclip-redis
+          envVarKey: REDIS_HOST
+      - key: REDIS_PORT
+        fromService:
+          type: redis
+          name: sportsclip-redis
+          envVarKey: REDIS_PORT
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: TIKTOK_CLIENT_KEY
+        sync: false
+      - key: META_APP_ID
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+
+  # ─── Redis (Bull Queue) ─────────────────────────────────────────────────────
+  - type: redis
+    name: sportsclip-redis
+    plan: free
+    region: oregon
+
+  # ─── Background Worker (video + social processors) ──────────────────────────
+  - type: worker
+    name: sportsclip-worker
+    env: node
+    region: oregon
+    plan: free
+    rootDir: .
+    buildCommand: npm install && npm run build
+    startCommand: node dist/modules/videos/processors/bootstrap.js || node dist/modules/social/processors/bootstrap.js || echo "Workers run via BullModule"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: REDIS_HOST
+        fromService:
+          type: redis
+          name: sportsclip-redis
+          envVarKey: REDIS_HOST
+      - key: REDIS_PORT
+        fromService:
+          type: redis
+          name: sportsclip-redis
+          envVarKey: REDIS_PORT
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+
+# ─── Static Site (Next.js Frontend) ──────────────────────────────────────────
+# Uncomment and configure when deploying frontend separately:
+# - type: web
+#   name: sportsclip-frontend
+#   env: static
+#   region: oregon
+#   plan: free
+#   rootDir: ./frontend
+#   buildCommand: npm install && npm run build
+#   staticPublishPath: out
+#   headers:
+#     - path: /_next/static/**
+#       headers:
+#         - key: Cache-Control
+#           value: public, max-age=31536000, immutable

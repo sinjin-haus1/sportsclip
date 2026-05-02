@@ -12,6 +12,9 @@ export class CreateVideoInput {
   style: string;
 
   @Field({ nullable: true })
+  sport?: string;
+
+  @Field({ nullable: true })
   aspectRatio?: string;
 
   @Field(() => [String], { nullable: true })

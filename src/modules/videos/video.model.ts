@@ -26,6 +26,10 @@ export class Video extends Document {
 
   @Field()
   @Prop()
+  sport: string;
+
+  @Field()
+  @Prop()
   aspectRatio: string; // 9:16, 1:1, 16:9
 
   @Field()

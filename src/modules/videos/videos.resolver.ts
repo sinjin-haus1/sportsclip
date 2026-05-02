@@ -26,4 +26,9 @@ export class VideosResolver {
   async createVideo(@Args('input') input: CreateVideoInput): Promise<Video> {
     return this.videosService.create(input);
   }
+
+  @Mutation(() => Boolean)
+  async deleteVideo(@Args('id') id: string): Promise<boolean> {
+    return this.videosService.delete(id);
+  }
 }

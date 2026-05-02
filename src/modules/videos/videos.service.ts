@@ -39,4 +39,9 @@ export class VideosService {
     if (status === 'completed') updates.completedAt = new Date();
     return this.videoModel.findByIdAndUpdate(id, updates, { new: true }).exec();
   }
+
+  async delete(id: string): Promise<boolean> {
+    const result = await this.videoModel.findByIdAndDelete(id).exec();
+    return !!result;
+  }
 }
